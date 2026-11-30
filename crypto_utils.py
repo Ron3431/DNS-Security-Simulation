@@ -2,6 +2,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding, utils
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.exceptions import InvalidSignature 
 import hashlib
+import json
 
 PSS = padding.PSS(
     mgf = padding.MGF1(hashes.SHA256()),
@@ -61,6 +62,19 @@ def generate_fingerprint(public_key):
 def canonical_record(name, record_type, address, key_id):
     record = f"{name}|{record_type}|{address}|{key_id}"
     return record.encode("utf-8")
+
+def canonical_response(response):
+    fields = {
+        key: value
+        for key, value in response.items()
+        if key != "signature"
+    }
+
+    return json.dumps(
+        fields,
+        sort_keys=True,
+        separators=(',',":")
+    ).encode("utf-8")
 
 def sign_record(record, private_key):
     digest = hashlib.sha256(record).digest()
