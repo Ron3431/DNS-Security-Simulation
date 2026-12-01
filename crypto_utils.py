@@ -1,3 +1,7 @@
+"""
+    This module provides RSA key management, SHA-256 hashing, canonicalization, and digital signature utilities for DNS security.
+"""
+
 from cryptography.hazmat.primitives.asymmetric import rsa, padding, utils
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.exceptions import InvalidSignature 

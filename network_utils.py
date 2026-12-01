@@ -1,3 +1,7 @@
+"""
+    This module provides utilities for encoding and receiving messages over a network socket with a fixed-size header via JSON message framing.
+"""
+
 import json, struct, socket
 
 MAX_MESSAGE_SIZE = 65536

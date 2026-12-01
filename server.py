@@ -1,3 +1,8 @@
+"""
+    This module handles DNS queries and generates digitally signed DNS responses.
+    Usage: python server.py
+    
+"""
 import json, time, base64, socket
 from crypto_utils import (
     load_private_key,
@@ -118,6 +123,6 @@ if __name__ == "__main__":
     except (ValueError, OSError):
         print("Error: Unable to load server keys.")
         exit(1)
-        
+
     start_server(records, private_key, public_key)
 

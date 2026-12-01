@@ -1,3 +1,9 @@
+"""
+    This module sends DNS queries to the server and validates the digitally signed DNS responses before accepting IP addresses.
+    Usage: python client.py
+    
+"""
+
 import uuid, secrets, json, socket, time, base64, ipaddress
 from crypto_utils import (
     load_public_key,
