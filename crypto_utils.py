@@ -95,5 +95,6 @@ def verify_signature(record, signature, public_key):
             utils.Prehashed(hashes.SHA256())
         )
         return True
+    
     except InvalidSignature:
         return False

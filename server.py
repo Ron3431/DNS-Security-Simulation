@@ -1,4 +1,4 @@
-import json, time, base64
+import json, time, base64, socket
 from crypto_utils import (
     load_private_key,
     load_public_key,
@@ -7,10 +7,12 @@ from crypto_utils import (
     canonical_response,
     sign_record,
 )
+from network_utils import encode_message, receive_message
 
 from getpass import getpass
-from client import create_query
 
+HOST = "127.0.0.1"
+PORT = 5050
 
 def load_records():
     with open("records.json", "r") as f:
@@ -76,23 +78,46 @@ def handle_query(query, records, private_key, public_key):
     
     return create_response(query, address, private_key, public_key)
 
+def start_server(records, private_key, public_key):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server_socket:
+        server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server_socket.bind((HOST, PORT))
+        server_socket.listen()
+
+        print(f"DNS server listening on {HOST}:{PORT}")
+
+        while True:
+            connection, address = server_socket.accept()
+
+            with connection:
+                connection.settimeout(5)
+                print(f"Client connected: {address}")
+
+                try:
+                    query = receive_message(connection)
+
+                    print("Received DNS query:")
+                    print(json.dumps(query, indent=4))
+
+                    response = handle_query(query, load_records(), private_key, public_key)
+                    connection.sendall(encode_message(response))
+                    print("DNS response sent.")
+
+                except (OSError, ValueError, KeyError, TypeError):
+                    print("Error handling client request.")
+
+
 if __name__ == "__main__":
     records = load_records()
 
     password = getpass("Enter private key password: ").encode("utf-8")
-    
+
     try:
         private_key = load_private_key(password)
-    except ValueError:
-        print("Error: Unable to decrypt private key.")
+        public_key = load_public_key()
+    except (ValueError, OSError):
+        print("Error: Unable to load server keys.")
         exit(1)
-
-    public_key = load_public_key()
-
-    query = create_query("example.com", "A")
-
-    response = handle_query(query, records, private_key, public_key)
-
-    print("DNS response:")
-    print(json.dumps(response, indent=4))
+        
+    start_server(records, private_key, public_key)
 
